@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫咪描述地点查询系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .search-wrapper {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            margin-bottom: 20px;
+        }
+        #searchInput {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        #searchInput:focus {
+            border-color: #f39c12;
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.2);
+        }
+        .stats {
+            text-align: center;
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        .result-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 5px solid #f39c12;
+            transition: transform 0.2s ease;
+        }
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .location {
+            font-size: 20px;
+            font-weight: bold;
+            color: #d35400;
+            margin-bottom: 8px;
+        }
+        .desc {
+            font-size: 16px;
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+        .meta {
+            display: inline-block;
+            background: #ecf0f1;
+            color: #7f8c8d;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        mark {
+            background-color: #ffeaa7;
+            color: #d35400;
+            padding: 0 2px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .no-result {
+            text-align: center;
+            color: #95a5a6;
+            padding: 40px 0;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐈 猫咪描述地点查询</h1>
+    
+    <div class="search-wrapper">
+        <input type="text" id="searchInput" placeholder="请输入描述或地点，例如：铁箱子、温泉、灯塔...">
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <div id="results"></div>
+</div>
+
+<script>
+    // 数据源：包含描述、地点、时代与区域
+    const catData = [
+        // ---------------- 本土大陆 ----------------
+        { era: "古代（本土大陆）", desc: "不愧是火之村落……！可以从人们和土地上感觉到热气喵！", loc: "火之村 拉托尔" },
+        { era: "古代（本土大陆）", desc: "这个平原的一切都好大呀喵！就连菇跟蜥蜴也是喵……！", loc: "佐尔平原" },
+        { era: "古代（本土大陆）", desc: "越爬越热的山喵……喉咙变得干巴巴的喵……", loc: "瓦修山岭" },
+        { era: "古代（本土大陆）", desc: "岩浆啵啵啵的不断沸腾……光是走在这里都觉得快要被烤熟了喵…", loc: "纳达拉火山" },
+        { era: "古代（本土大陆）", desc: "居然在湖面上造出石制的道路喵……这要花多少时间才能做好喵？", loc: "缇连湖滨大道" },
+        { era: "古代（本土大陆）", desc: "湖上居然有城镇……！真想坐在摇晃的小船上，优雅的到处闲逛喵！", loc: "阿克托尔" },
+        { era: "古代（本土大陆）", desc: "宫殿里有好多好漂亮的花呀喵…要是去踩踩看不知道会不会被骂喵？", loc: "帕西法尔宫殿" },
+        { era: "古代（本土大陆）", desc: "在这个阴森的沼泽里竟然摆着书和花瓶……？到底是什么人住在这里喵？", loc: "酸性沼泽" },
+        { era: "古代（本土大陆）", desc: "伫立在路旁的烛台啊喵…燃烧的样子真令人毛骨悚然喵…", loc: "克鲁利大道" },
+        { era: "古代（本土大陆）", desc: "真是令喵毛骨悚然的时钟…随便乱动的话感觉会被骂喵…", loc: "时之塔7F" },
+        { era: "古代（本土大陆）", desc: "发光的孢子飘在空中…好美的平原啊喵！", loc: "科林达平原" },
+        { era: "古代（本土大陆）", desc: "塔里的墙壁开开关关的…那些柱子里有什么机关喵？", loc: "星之塔" },
+        { era: "古代（本土大陆）", desc: "圆圆的门和彩色的布…没想到草原尽头还有这样的村子喵！", loc: "萨鲁帕" },
+        { era: "古代（本土大陆）", desc: "草原里有个超级大的瀑布喵！去那边玩水应该很舒服喵！！", loc: "夏洛尔草原" },
+        { era: "古代（本土大陆）", desc: "快把我送回去喵！这里不是生者该来的世界喵！", loc: "炼狱界" },
+        { era: "古代（本土大陆）", desc: "火焰燃烧形状很奇怪", loc: "克鲁利大道" },
+
+        { era: "现代（本土大陆）", desc: "这片平原感觉真舒服喵~ 远处可见的那个是城堡吗喵？", loc: "努阿鲁平原" },
+        { era: "现代（本土大陆）", desc: "今晚映照在池子上的月亮又大又圆，真是美丽啊喵……！！", loc: "月影之森" },
+        { era: "现代（本土大陆）", desc: "这个宁静的村子里竟然有这么宏伟的雕像喵！只要站在旁边，就觉得自己也是英雄的伙伴喵！", loc: "巴尔沃基" },
+        { era: "现代（本土大陆）", desc: "这里有紫色蔬菜的怪物……因为他在湿地，所以看起来好水嫩嫩喵！", loc: "卡雷克湿地" },
+        { era: "现代（本土大陆）", desc: "不愧是王城！真是华丽又热闹喵！摆放在王城前的花朵们也好美喵！", loc: "王都尤尼冈" },
+        { era: "现代（本土大陆）", desc: "富丽堂皇的王城竟然变成这副模样…所谓的斗争真是愚蠢喵…", loc: "米格兰斯城2F" },
+        { era: "现代（本土大陆）", desc: "好美的彩色玻璃！这座城堡的宝座真适合我喵！", loc: "魔兽城王座" },
+        { era: "现代（本土大陆）", desc: "走到哪里到处都是沙尘…得注意别掉进流沙里面喵！", loc: "露洽纳沙漠" },
+        { era: "现代（本土大陆）", desc: "飞扬的沙尘让我好想闭上眼睛喵……但我的目光却离不开那些旋转不停的风车喵！", loc: "扎博" },
+        { era: "现代（本土大陆）", desc: "这里曾经有过战争喵？感觉得到那些战士们彷徨的灵魂喵…", loc: "古战场遗址" },
+        { era: "现代（本土大陆）", desc: "呵呵…看来是被抓去玩鬼抓人跑到都没力气了吧喵。", loc: "魔兽村柯尼姆" },
+        { era: "现代（本土大陆）", desc: "蛇背上有猪在狂奔…要小心不要被他踩到喵！", loc: "蛇背加巴拉齐" },
+        { era: "现代（本土大陆）", desc: "喵~！好美的夕阳啊喵！", loc: "蛇头梅兹基塔" },
+        { era: "现代（本土大陆）", desc: "这颗不可思议的球…什喵！？周围的景色竟然变了吗喵！", loc: "蛇肝达马克" },
+        { era: "现代（本土大陆）", desc: "蛇颈有个石头拱桥呢喵。穿过去应该不会塌掉吧喵？", loc: "蛇首伊戈玛" },
+        { era: "现代（本土大陆）", desc: "敌人的城，两族之争，愚蠢的人。", loc: "米格兰斯城2F" },
+
+        { era: "未来（本土大陆）", desc: "这里是最高先进的都市吧喵！不知道这个时代会贩卖什么样的物品呢喵？", loc: "埃尔吉昂·伽玛区" },
+        { era: "未来（本土大陆）", desc: "铁箱子在空中飞来飞去的……人类还真是忙碌呀喵。", loc: "埃尔吉昂·机场" },
+        { era: "未来（本土大陆）", desc: "这里有一片美丽的金黄色麦田喵！在这里玩躲猫猫的话一定很好玩喵。", loc: "劳拉巨蛋城" },
+        { era: "未来（本土大陆）", desc: "真是视野极佳的一座城镇喵，飘浮在空中的巨大树木也清晰可见喵！", loc: "浮游城尼尔瓦" },
+        { era: "未来（本土大陆）", desc: "宁静又美丽的海岸…真实适合被称作世界边缘的地方喵！", loc: "最终之岛" },
+        { era: "未来（本土大陆）", desc: "这里明明有一堆机器…却连个人影都没有…真是廖寂的废墟喵…", loc: "工业都市废墟（连接通道）" },
+        { era: "未来（本土大陆）", desc: "什喵！？前方道路崩塌…要是太过胡闹！可能会有危险喵！", loc: "废道公路99" },
+        { era: "未来（本土大陆）", desc: "荒废的游乐园…真想在他还很热闹的时候来一趟呢喵。", loc: "托托梦幻乐园（正门）" },
+        { era: "未来（本土大陆）", desc: "博物馆里有好多书…！看来这个地方非常适合聪明的我喵！", loc: "马克米纳尔图书馆（图书馆区域）" },
+        { era: "未来（本土大陆）", desc: "人类都在这个比都市还要更高~的地方研究些什么喵！？", loc: "异次元控制所" },
+
+        // ---------------- 冥峡界 ----------------
+        { era: "冥峡界", desc: "真是一座充满混沌气息的城镇喵……那些红红兰兰的雾状朦胧是什么呀喵？", loc: "影之镇纳兹里克" },
+        { era: "冥峡界", desc: "真是个不可思议的领域喵…远处可见的那个建筑物是…圣堂吗喵？", loc: "冻时领域-西" },
+        { era: "冥峡界", desc: "真是个不可思议的领域喵…那些飘落的亮晶晶的东西是雪吗喵？", loc: "冻时领域-东" },
+
+        // ---------------- 东方 ----------------
+        { era: "古代（东方）", desc: "清爽的山风，配上风车的声音，真是个舒服的国度喵~", loc: "山之国 加达洛" },
+        { era: "古代（东方）", desc: "竟然到处都是稻草人。真是奇怪的海港城镇喵。", loc: "海之国 佐见" },
+        { era: "古代（东方）", desc: "喵！昏暗的洞窟里充满了恐怖的主偶喵！", loc: "祭偶窟" },
+        { era: "古代（东方）", desc: "山路旁的演示上挂着不可思议的装饰…东方的文化还真是奇怪喵。", loc: "塔尔加纳山道" },
+        { era: "古代（东方）", desc: "喵喵！鸟一飞走，路就被堵住了喵，真是不可思议的池子喵。", loc: "龙神池" },
+        { era: "古代（东方）", desc: "这是座色彩缤纷的森林呢喵…有没有好吃的水果呢喵。", loc: "浩奇星森林" },
+        { era: "古代（东方）", desc: "海湾的前方有艘腐朽的船喵。总感觉得好诡异啊喵…", loc: "库尔奇海湾" },
+        { era: "古代（东方）", desc: "相当旧的船喵……真担心地板会不会掉下来……", loc: "船墓" },
+        { era: "古代（东方）", desc: "树上有好多巨大的人…真是座各种规格都很巨大的村子喵！", loc: "古树村帕德列" },
+        { era: "古代（东方）", desc: "这些巨大的树下有阴影呢喵。感觉好凉爽呀喵~", loc: "古树野" },
+        { era: "古代（东方）", desc: "我听说这个洞窟里面有个很大的门喵……到底在哪里喵？", loc: "鬼火洞" },
+
+        { era: "现代（东方）", desc: "好雄伟的灯笼喵…要不要边眺望护城河的风景一边休息呢喵？", loc: "巳之国 伊刹那" },
+        { era: "现代（东方）", desc: "随风摇曳的整片芒草好美啊喵~", loc: "稻鸣高原" },
+        { era: "现代（东方）", desc: "破破烂烂的大殿……令人毛骨悚然的寺庙喵喵…！", loc: "荒废寺" },
+        { era: "现代（东方）", desc: "这里对我们猫咪来说感觉是个舒服自在的神社呢喵。", loc: "猫神社" },
+        { era: "现代（东方）", desc: "走在这片原野上，就能感受到这里曾经繁荣一时呢喵……", loc: "怨丹之原" },
+        { era: "现代（东方）", desc: "舒服舒服……这个水温刚刚好喵。", loc: "温泉" },
+        { era: "现代（东方）", desc: "这个村子里面有好多的食物…！看来这里的农作物经常丰收呢喵！", loc: "斑鸠之乡" },
+        { era: "现代（东方）", desc: "火红的红叶喵喵！捡落叶也很开心的喵！", loc: "红叶街道" },
+        { era: "现代（东方）", desc: "真是风光明媚的国家喵！猫咪赛跑也很有意思呢喵！", loc: "辰之国 那古萨无" },
+        { era: "现代（东方）", desc: "一片雪景喵喵…不能在这样山里睡觉喵喵！", loc: "昆仑山脉" },
+        { era: "现代（东方）", desc: "没想到雪山上面，竟然有这么气派的宅邸喵…！", loc: "妖魔殿" },
+        { era: "现代（东方）", desc: "这个村落也太冷了吧喵！我要快点去雪屋里避难喵！", loc: "隐居村落 伊杜依斯" },
+        { era: "现代（东方）", desc: "这座皇宫到处都硬邦邦的…难道这个冰块不会融化吗喵喵？", loc: "妖魔皇宫" },
+        { era: "现代（东方）", desc: "喵！？那个长得像眼球的东西是什喵啊啊喵？真是座不可思议的岛屿喵…", loc: "破晓之岛" },
+
+        { era: "未来（东方）", desc: "这个时代也有生活在地上的人类村落啊喵…", loc: "再生村落 安格尔" },
+        { era: "未来（东方）", desc: "这里真是荒废得很彻底呢喵…就连空气也很沉重污浊喵。", loc: "沉淀之地" },
+        { era: "未来（东方）", desc: "朝着被污染的土地底下不断前进…这里还真不是个舒服的地方喵。", loc: "污染坑道" },
+        { era: "未来（东方）", desc: "想到那座神社竟然会落得如此田地…时间的流逝还真是残酷喵…", loc: "猫神社遗址" },
+        { era: "未来（东方）", desc: "坐在长椅上就能一览空中的城镇…！真实厉害的技术喵！", loc: "空中城郭 伊西亚" },
+        { era: "未来（东方）", desc: "这里可以感受到好多人们的热情…真是座热闹的体育场喵！", loc: "莎蒂拉体育场" }
+    ];
+
+    const searchInput = document.getElementById('searchInput');
+    const resultsContainer = document.getElementById('results');
+    const statsContainer = document.getElementById('stats');
+
+    // 渲染函数
+    function renderResults(data, keyword = '') {
+        if (data.length === 0) {
+            resultsContainer.innerHTML = `<div class="no-result">没有找到相关地点喵...</div>`;
+            statsContainer.textContent = "";
+            return;
+        }
+
+        statsContainer.textContent = `共找到 ${data.length} 条相关记录`;
+
+        let html = '';
+        data.forEach(item => {
+            // 处理高亮
+            let displayDesc = item.desc;
+            let displayLoc = item.loc;
+
+            if (keyword) {
+                const safeKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // 正则转义
+                const regex = new RegExp(`(${safeKeyword})`, 'gi');
+                displayDesc = displayDesc.replace(regex, '<mark>$1</mark>');
+                displayLoc = displayLoc.replace(regex, '<mark>$1</mark>');
+            }
+
+            html += `
+                <div class="result-card">
+                    <div class="location">📍 ${displayLoc}</div>
+                    <div class="desc">“${displayDesc}”</div>
+                    <div class="meta">${item.era}</div>
+                </div>
+            `;
+        });
+
+        resultsContainer.innerHTML = html;
+    }
+
+    // 初始渲染所有数据
+    renderResults(catData);
+
+    // 监听输入事件
+    searchInput.addEventListener('input', (e) => {
+        const keyword = e.target.value.trim();
+        
+        if (!keyword) {
+            renderResults(catData);
+            return;
+        }
+
+        // 转换小写进行不区分大小写的匹配
+        const lowerKeyword = keyword.toLowerCase();
+
+        const filteredData = catData.filter(item => 
+            item.desc.toLowerCase().includes(lowerKeyword) || 
+            item.loc.toLowerCase().includes(lowerKeyword)
+        );
+
+        renderResults(filteredData, keyword);
+    });
+</script>
+</body>
+</html>

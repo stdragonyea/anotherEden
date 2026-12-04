@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>艾鲁斯的天秤3 - 工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 12px;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s ease, transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        .back-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin: 0;
+        }
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .nav-card {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            background: #fff;
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 5px solid #e74c3c;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .nav-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .nav-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-desc {
+            font-size: 16px;
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+        .nav-meta {
+            display: inline-block;
+            background: #ecf0f1;
+            color: #7f8c8d;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .nav-arrow {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            color: #95a5a6;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <button class="back-btn" onclick="history.back()" title="返回首页">‹</button>
+        <h1>⚖️ 艾鲁斯的天秤3</h1>
+    </div>
+
+    <nav class="nav-list" id="navList" aria-label="艾鲁斯的天秤3工具导航"></nav>
+
+    <div class="footer">持续整理中……</div>
+</div>
+
+<script>
+    // 艾鲁斯的天秤3的工具列表
+    const elthe3Tools = [
+        {
+            icon: '📖',
+            title: '怪物图鉴',
+            desc: '天秤3全怪物详细信息、掉落物品、属性克制等资料库。左右滑动查看，支持快速导航。',
+            tag: '怪物 · 掉落 · 属性 · 克制',
+            href: '天秤3图鉴_手机版.html'
+        }
+        // 后续可在此添加更多工具
+    ];
+
+    const navList = document.getElementById('navList');
+
+    function renderNav(list) {
+        if (!list.length) {
+            navList.innerHTML = '<div style="text-align:center;color:#95a5a6;padding:40px 0;font-size:18px;">暂无工具喵...</div>';
+            return;
+        }
+        const renderCard = item => `
+            <a class="nav-card" href="${item.href}">
+                <div class="nav-title">${item.icon} ${item.title}<span class="nav-arrow">›</span></div>
+                <div class="nav-desc">${item.desc}</div>
+                <div class="nav-meta">${item.tag || ''}</div>
+            </a>
+        `;
+        navList.innerHTML = list.map(renderCard).join('');
+    }
+
+    renderNav(elthe3Tools);
+</script>
+
+</body>
+</html>

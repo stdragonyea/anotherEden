@@ -38,6 +38,11 @@
             flex-direction: column;
             gap: 15px;
         }
+        .game-title {
+            color: #2c3e50;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
         .nav-card {
             display: block;
             text-decoration: none;
@@ -88,51 +93,46 @@
 <body>
 
 <div class="container">
-    <h1>🐈 猫游小站</h1>
+    <h1>🐈 个人游戏小站</h1>
     <div class="subtitle">查询页面与小工具，随手整理</div>
 
-    <div class="nav-list" id="navList"></div>
+    <nav class="nav-list" id="navList" aria-label="游戏导航"></nav>
 
     <div class="footer">持续整理中……</div>
 </div>
 
 <script>
-    // 导航链接清单：后续新增页面，直接往数组里加一条即可
-    const navLinks = [
+    // 游戏分类入口：首页仅展示两个游戏分类
+    const gameCategories = [
         {
+            title: '另一个伊甸',
             icon: '🐱',
-            title: '猫咪描述地点查询',
-            desc: '输入猫咪的台词或描述，实时定位对应的地点，并标注所属时代与分区。',
-            tag: '台词 · 地点 · 时代分区',
-            href: 'cat-search.html'
+            desc: '猫咪查询、地点导航等工具集',
+            color: '#3498db',
+            href: 'anothereden-nav.html'
+        },
+        {
+            title: '艾鲁斯的天秤3',
+            icon: '⚖️',
+            desc: '怪物图鉴、技能掉落等资料库',
+            color: '#e74c3c',
+            href: 'elthe3-nav.html'
         }
-        // 新增页面示例：
-        // {
-        //     icon: '📖',
-        //     title: '页面标题',
-        //     desc: '这个页面是做什么的。',
-        //     tag: '分类标签',
-        //     href: 'other.html'
-        // }
     ];
 
     const navList = document.getElementById('navList');
 
-    function renderNav(list) {
-        if (!list.length) {
-            navList.innerHTML = '<div style="text-align:center;color:#95a5a6;padding:40px 0;font-size:18px;">暂无页面喵...</div>';
-            return;
-        }
-        navList.innerHTML = list.map(item => `
-            <a class="nav-card" href="${item.href}">
-                <div class="nav-title">${item.icon || '🔗'} ${item.title}<span class="nav-arrow">›</span></div>
+    function renderGameCategories(categories) {
+        const renderCard = item => `
+            <a class="nav-card" href="${item.href}" style="border-left-color: ${item.color}">
+                <div class="nav-title" style="color: ${item.color}">${item.icon} ${item.title}<span class="nav-arrow">›</span></div>
                 <div class="nav-desc">${item.desc}</div>
-                <div class="nav-meta">${item.tag || ''}</div>
             </a>
-        `).join('');
+        `;
+        navList.innerHTML = categories.map(renderCard).join('');
     }
 
-    renderNav(navLinks);
+    renderGameCategories(gameCategories);
 </script>
 
 </body>
